@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MinLO · Feedback Famílias Amigas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --azul: #1F4E79;
+    --verde: #7BC6A4;
+    --cinza-claro: #F5F7FA;
+    --cinza-texto: #253238;
+    --branco: #ffffff;
+    --azul-claro: #DCEEFF;
+    --borda: #dde3ea;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cinza-claro); color: var(--cinza-texto); min-height: 100vh; }
+
+  .hero { background: var(--azul); padding: 48px 32px 64px; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; bottom: -30px; left: 0; right: 0; height: 60px; background: var(--cinza-claro); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .marca { display: inline-block; font-weight: 600; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--verde); margin-bottom: 18px; }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(24px, 5vw, 34px); color: white; line-height: 1.25; max-width: 500px; margin-bottom: 14px; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.7); max-width: 460px; line-height: 1.65; }
+
+  .aviso { max-width: 640px; margin: 48px auto 0; padding: 0 24px; }
+  .aviso-inner { background: var(--azul-claro); border-left: 3px solid var(--azul); border-radius: 8px; padding: 16px 20px; font-size: 14px; line-height: 1.65; color: var(--azul); }
+  .aviso-inner strong { font-weight: 600; }
+
+  .form-wrap { max-width: 640px; margin: 0 auto; padding: 0 24px 64px; }
+  .secao { margin-top: 40px; }
+  .secao-titulo { font-size: 11px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: var(--verde); margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--borda); }
+  .campo { margin-bottom: 26px; }
+
+  label.campo-label { display: block; font-size: 15px; font-weight: 500; color: var(--azul); margin-bottom: 10px; line-height: 1.45; }
+  label.campo-label .sub { font-weight: 300; font-size: 13px; color: #888; display: block; margin-top: 3px; }
+
+  .linha-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 520px) { .linha-dupla { grid-template-columns: 1fr; } }
+
+  input.texto-campo, textarea, .nome-campo {
+    width: 100%; border: 1.5px solid var(--borda); border-radius: 10px;
+    padding: 13px 16px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--cinza-texto); background: var(--branco);
+    outline: none; transition: border-color 0.15s; line-height: 1.6;
+  }
+  textarea { resize: vertical; min-height: 96px; }
+  input.texto-campo:focus, textarea:focus, .nome-campo:focus { border-color: var(--azul); }
+  input.texto-campo::placeholder, textarea::placeholder, .nome-campo::placeholder { color: #bbb; }
+
+  /* Blocos de filho */
+  .filho-bloco { background: var(--branco); border: 1.5px solid var(--borda); border-radius: 12px; padding: 18px 16px; margin-bottom: 12px; }
+  .filho-titulo { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--verde); margin-bottom: 14px; }
+  .filho-linha { display: grid; grid-template-columns: 2fr 1fr 1.2fr; gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 480px) { .filho-linha { grid-template-columns: 1fr 1fr; } }
+  .filho-linha label.campo-label { font-size: 12px; color: #666; margin-bottom: 6px; }
+  .neuro-label { font-size: 13px; font-weight: 500; color: #555; display: block; margin-bottom: 8px; }
+
+  .btn-filho { padding: 9px 16px; border-radius: 8px; border: 1.5px solid; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .btn-add { border-color: var(--verde); color: var(--verde); background: white; }
+  .btn-add:hover { background: #f0faf5; }
+  .btn-rem { border-color: #e0a0a0; color: #c0605a; background: white; }
+  .btn-rem:hover { background: #fff5f5; }
+
+  /* Escala */
+  .escala { display: flex; gap: 8px; flex-wrap: wrap; }
+  .escala input[type="radio"] { display: none; }
+  .escala label { width: 46px; height: 46px; border-radius: 10px; border: 1.5px solid var(--borda); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; margin: 0; color: var(--cinza-texto); background: var(--branco); }
+  .escala input[type="radio"]:checked + label { background: var(--azul); border-color: var(--azul); color: white; }
+  .escala label:hover { border-color: var(--azul); color: var(--azul); }
+  .legenda-escala { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #aaa; }
+
+  /* Opções */
+  .opcoes { display: flex; flex-direction: column; gap: 9px; }
+  .opcoes input[type="radio"], .opcoes input[type="checkbox"] { display: none; }
+  .opcoes label { display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px; border-radius: 10px; border: 1.5px solid var(--borda); cursor: pointer; font-size: 14px; font-weight: 400; color: var(--cinza-texto); background: var(--branco); transition: all 0.15s; margin: 0; line-height: 1.45; }
+  .opcoes label::before { content: ''; width: 18px; height: 18px; min-width: 18px; border-radius: 50%; border: 2px solid var(--borda); transition: all 0.15s; margin-top: 1px; }
+  .opcoes.checkbox label::before { border-radius: 5px; }
+  .opcoes.inline { flex-direction: row; flex-wrap: wrap; }
+  .opcoes.inline label { padding: 9px 14px; font-size: 13px; }
+  .opcoes input:checked + label { border-color: var(--verde); background: #f0faf5; color: var(--azul); font-weight: 500; }
+  .opcoes input:checked + label::before { background: var(--verde); border-color: var(--verde); }
+
+  .btn-enviar { width: 100%; margin-top: 36px; padding: 16px; background: var(--azul); color: white; border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s; letter-spacing: 0.3px; }
+  .btn-enviar:hover { background: #163b5e; }
+  .btn-enviar:active { transform: scale(0.99); }
+  .rodape { text-align: center; font-size: 12px; color: #bbb; margin-top: 14px; line-height: 1.6; }
+
+  .sucesso { display: none; text-align: center; padding: 64px 32px; }
+  .sucesso .icone { width: 64px; height: 64px; background: var(--verde); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 28px; }
+  .sucesso h2 { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--azul); margin-bottom: 12px; }
+  .sucesso p { font-size: 15px; color: #666; line-height: 1.65; max-width: 380px; margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="marca">MinLO · Famílias Amigas</div>
+  <h1>Como foi sua experiência com o MinLO?</h1>
+  <p>Menos de 3 minutos. Suas respostas chegam diretamente para mim.</p>
+</div>
+
+<div class="aviso">
+  <div class="aviso-inner">
+    <strong>Antes de começar:</strong> você está aqui porque eu confio em você. O que preciso não é de elogio — é da verdade. O que funcionou, o que travou, o que pareceu confuso. Uma resposta honesta vale mais do que dez gentis.
+  </div>
+</div>
+
+<div class="form-wrap">
+  <form id="form-feedback" action="https://formspree.io/f/xaqvgeer" method="POST">
+    <input type="hidden" name="_subject" value="MinLO · Feedback Família Amiga">
+
+    <!-- IDENTIFICAÇÃO -->
+    <div class="secao">
+      <div class="secao-titulo">Identificação</div>
+
+      <div class="campo">
+        <label class="campo-label" for="nome">Como posso te chamar?</label>
+        <input class="nome-campo" type="text" id="nome" name="nome" placeholder="Seu nome ou apelido" required>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="campo">
+          <label class="campo-label" for="email">Seu e-mail</label>
+          <input class="texto-campo" type="email" id="email" name="email" placeholder="voce@email.com" required>
+        </div>
+        <div class="campo">
+          <label class="campo-label" for="whatsapp">WhatsApp
+            <span class="sub">Para eu entrar em contato se precisar</span>
+          </label>
+          <input class="texto-campo" type="tel" id="whatsapp" name="whatsapp" placeholder="(00) 00000-0000">
+        </div>
+      </div>
+
+      <!-- FILHOS -->
+      <div class="campo">
+        <label class="campo-label">Dados dos filhos que usaram o MinLO
+          <span class="sub">Preencha apenas os que participaram — até 3 filhos</span>
+        </label>
+
+        <!-- Filho 1 -->
+        <div class="filho-bloco" id="bloco1">
+          <div class="filho-titulo">Filho(a) 1</div>
+          <div class="filho-linha">
+            <div>
+              <label class="campo-label" for="f1n">Nome</label>
+              <input class="texto-campo" type="text" id="f1n" name="filho1_nome" placeholder="Ex: Ana">
+            </div>
+            <div>
+              <label class="campo-label" for="f1i">Idade</label>
+              <input class="texto-campo" type="number" id="f1i" name="filho1_idade" placeholder="13" min="5" max="18">
+            </div>
+            <div>
+              <label class="campo-label" for="f1s">Série</label>
+              <input class="texto-campo" type="text" id="f1s" name="filho1_serie" placeholder="8º ano">
+            </div>
+          </div>
+          <label class="neuro-label">Possui neurodivergência?</label>
+          <div class="opcoes inline">
+            <input type="radio" name="neuro1" id="n1n" value="Não"><label for="n1n">Não</label>
+            <input type="radio" name="neuro1" id="n1s" value="Sim"><label for="n1s">Sim</label>
+          </div>
+          <div id="qn1" style="display:none; margin-top:10px;">
+            <input class="texto-campo" type="text" name="filho1_neuro_qual" placeholder="Qual? Ex: TDAH, dislexia, TEA...">
+          </div>
+        </div>
+
+        <!-- Filho 2 -->
+        <div class="filho-bloco" id="bloco2" style="display:none;">
+          <div class="filho-titulo">Filho(a) 2</div>
+          <div class="filho-linha">
+            <div>
+              <label class="campo-label" for="f2n">Nome</label>
+              <input class="texto-campo" type="text" id="f2n" name="filho2_nome" placeholder="Ex: Pedro">
+            </div>
+            <div>
+              <label class="campo-label" for="f2i">Idade</label>
+              <input class="texto-campo" type="number" id="f2i" name="filho2_idade" placeholder="15" min="5" max="18">
+            </div>
+            <div>
+              <label class="campo-label" for="f2s">Série</label>
+              <input class="texto-campo" type="text" id="f2s" name="filho2_serie" placeholder="1º EM">
+            </div>
+          </div>
+          <label class="neuro-label">Possui neurodivergência?</label>
+          <div class="opcoes inline">
+            <input type="radio" name="neuro2" id="n2n" value="Não"><label for="n2n">Não</label>
+            <input type="radio" name="neuro2" id="n2s" value="Sim"><label for="n2s">Sim</label>
+          </div>
+          <div id="qn2" style="display:none; margin-top:10px;">
+            <input class="texto-campo" type="text" name="filho2_neuro_qual" placeholder="Qual? Ex: TDAH, dislexia, TEA...">
+          </div>
+        </div>
+
+        <!-- Filho 3 -->
+        <div class="filho-bloco" id="bloco3" style="display:none;">
+          <div class="filho-titulo">Filho(a) 3</div>
+          <div class="filho-linha">
+            <div>
+              <label class="campo-label" for="f3n">Nome</label>
+              <input class="texto-campo" type="text" id="f3n" name="filho3_nome" placeholder="Ex: Julia">
+            </div>
+            <div>
+              <label class="campo-label" for="f3i">Idade</label>
+              <input class="texto-campo" type="number" id="f3i" name="filho3_idade" placeholder="12" min="5" max="18">
+            </div>
+            <div>
+              <label class="campo-label" for="f3s">Série</label>
+              <input class="texto-campo" type="text" id="f3s" name="filho3_serie" placeholder="7º ano">
+            </div>
+          </div>
+          <label class="neuro-label">Possui neurodivergência?</label>
+          <div class="opcoes inline">
+            <input type="radio" name="neuro3" id="n3n" value="Não"><label for="n3n">Não</label>
+            <input type="radio" name="neuro3" id="n3s" value="Sim"><label for="n3s">Sim</label>
+          </div>
+          <div id="qn3" style="display:none; margin-top:10px;">
+            <input class="texto-campo" type="text" name="filho3_neuro_qual" placeholder="Qual? Ex: TDAH, dislexia, TEA...">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:4px; flex-wrap:wrap;">
+          <button type="button" id="btn_add" class="btn-filho btn-add">+ Adicionar outro filho</button>
+          <button type="button" id="btn_rem" class="btn-filho btn-rem" style="display:none;">− Remover</button>
+        </div>
+      </div>
+
+      <!-- MATÉRIAS -->
+      <div class="campo">
+        <label class="campo-label">Quais matérias você usou para gerar sessões?
+          <span class="sub">Pode marcar mais de uma</span>
+        </label>
+        <div class="opcoes checkbox">
+          <input type="checkbox" id="m1" name="materias" value="Gramática / Português"><label for="m1">Gramática / Português</label>
+          <input type="checkbox" id="m2" name="materias" value="História"><label for="m2">História</label>
+          <input type="checkbox" id="m3" name="materias" value="Geografia"><label for="m3">Geografia</label>
+          <input type="checkbox" id="m4" name="materias" value="Ciências"><label for="m4">Ciências</label>
+          <input type="checkbox" id="m5" name="materias" value="Inglês"><label for="m5">Inglês</label>
+          <input type="checkbox" id="m6" name="materias" value="Outra matéria"><label for="m6">Outra matéria</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- GERAR BANCO -->
+    <div class="secao">
+      <div class="secao-titulo">Gerar o banco de questões</div>
+
+      <div class="campo">
+        <label class="campo-label">Como você enviou o conteúdo da escola?
+          <span class="sub">Pode marcar mais de uma</span>
+        </label>
+        <div class="opcoes checkbox">
+          <input type="checkbox" id="e1" name="envio" value="Foto do livro didático"><label for="e1">Foto do livro didático</label>
+          <input type="checkbox" id="e2" name="envio" value="PDF"><label for="e2">PDF</label>
+          <input type="checkbox" id="e3" name="envio" value="Texto digitado"><label for="e3">Texto digitado</label>
+          <input type="checkbox" id="e4" name="envio" value="Ainda não enviei material"><label for="e4">Ainda não enviei material</label>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="campo-label">De 1 a 5, foi fácil enviar o material e gerar o banco de questões?</label>
+        <div class="escala">
+          <input type="radio" name="facilidade_geracao" id="fg1" value="1"><label for="fg1">1</label>
+          <input type="radio" name="facilidade_geracao" id="fg2" value="2"><label for="fg2">2</label>
+          <input type="radio" name="facilidade_geracao" id="fg3" value="3"><label for="fg3">3</label>
+          <input type="radio" name="facilidade_geracao" id="fg4" value="4"><label for="fg4">4</label>
+          <input type="radio" name="facilidade_geracao" id="fg5" value="5"><label for="fg5">5</label>
+        </div>
+        <div class="legenda-escala"><span>Muito difícil</span><span>Muito fácil</span></div>
+      </div>
+
+      <div class="campo">
+        <label class="campo-label">Se teve dificuldade, onde travou?
+          <span class="sub">Opcional — só se quiser detalhar</span>
+        </label>
+        <textarea name="dificuldade_geracao" placeholder="Ex: não consegui fazer o upload da foto, o app demorou muito..."></textarea>
+      </div>
+    </div>
+
+    <!-- QUALIDADE -->
+    <div class="secao">
+      <div class="secao-titulo">Qualidade das questões geradas</div>
+
+      <div class="campo">
+        <label class="campo-label">As questões geradas faziam sentido com o conteúdo que você enviou?</label>
+        <div class="opcoes">
+          <input type="radio" name="qualidade_questoes" id="q1" value="Sim, estavam alinhadas com o conteúdo"><label for="q1">Sim, estavam alinhadas com o conteúdo</label>
+          <input type="radio" name="qualidade_questoes" id="q2" value="Em parte — algumas sim, outras pareciam genéricas"><label for="q2">Em parte — algumas sim, outras pareciam genéricas</label>
+          <input type="radio" name="qualidade_questoes" id="q3" value="Não, as questões não tinham relação com o que enviei"><label for="q3">Não, as questões não tinham relação com o que enviei</label>
+          <input type="radio" name="qualidade_questoes" id="q4" value="Ainda não testei essa função"><label for="q4">Ainda não testei essa função</label>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="campo-label">Teve alguma questão errada, confusa ou fora do nível do seu filho(a)?
+          <span class="sub">Opcional — exemplos são muito bem-vindos</span>
+        </label>
+        <textarea name="erros_questoes" placeholder="Descreva aqui se quiser..."></textarea>
+      </div>
+    </div>
+
+    <!-- EXPERIÊNCIA -->
+    <div class="secao">
+      <div class="secao-titulo">Experiência durante a sessão</div>
+
+      <div class="campo">
+        <label class="campo-label">De 1 a 5, a sessão foi leve — sem aquela sensação de obrigação pesada?</label>
+        <div class="escala">
+          <input type="radio" name="leveza" id="lv1" value="1"><label for="lv1">1</label>
+          <input type="radio" name="leveza" id="lv2" value="2"><label for="lv2">2</label>
+          <input type="radio" name="leveza" id="lv3" value="3"><label for="lv3">3</label>
+          <input type="radio" name="leveza" id="lv4" value="4"><label for="lv4">4</label>
+          <input type="radio" name="leveza" id="lv5" value="5"><label for="lv5">5</label>
+        </div>
+        <div class="legenda-escala"><span>Pesada como sempre</span><span>Muito mais leve</span></div>
+      </div>
+
+      <div class="campo">
+        <label class="campo-label">Teve algum problema técnico durante a sessão?</label>
+        <div class="opcoes checkbox">
+          <input type="checkbox" id="p1" name="problemas_tecnicos" value="Travamento ou lentidão"><label for="p1">Travamento ou lentidão</label>
+          <input type="checkbox" id="p2" name="problemas_tecnicos" value="Erro na exibição das questões"><label for="p2">Erro na exibição das questões</label>
+          <input type="checkbox" id="p3" name="problemas_tecnicos" value="Confusão na navegação do app"><label for="p3">Confusão na navegação do app</label>
+          <input type="checkbox" id="p4" name="problemas_tecnicos" value="Progresso não foi registrado corretamente"><label for="p4">Progresso não foi registrado corretamente</label>
+          <input type="checkbox" id="p5" name="problemas_tecnicos" value="Nenhum problema"><label for="p5">Nenhum problema</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- O QUE MAIS IMPORTA -->
+    <div class="secao">
+      <div class="secao-titulo">O que mais importa</div>
+
+      <div class="campo">
+        <label class="campo-label">O que você diria pra mim agora, sem rodeios?
+          <span class="sub">Crítica, dúvida, elogio — vale tudo. Sem filtro.</span>
+        </label>
+        <textarea name="feedback_livre" placeholder="Escreva aqui com liberdade." style="min-height:110px;"></textarea>
+      </div>
+
+      <div class="campo">
+        <label class="campo-label">Tem algo que você esperava encontrar e não achou?
+          <span class="sub">Opcional</span>
+        </label>
+        <textarea name="o_que_faltou" placeholder="O que sentiu falta?" style="min-height:80px;"></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-enviar">Enviar meu feedback →</button>
+    <p class="rodape">Suas respostas chegam diretamente para a Profa. Dra. Mariana Arantes.<br>Obrigada por estar aqui.</p>
+
+  </form>
+
+  <div class="sucesso" id="sucesso">
+    <div class="icone">🌿</div>
+    <h2>Obrigada, de verdade.</h2>
+    <p>Suas respostas vão ajudar o MinLO a se tornar mais leve para mais famílias. Você é parte disso.</p>
+  </div>
+</div>
+
+<script>
+  // Adicionar / remover filhos
+  let ativo = 1;
+  const MAX = 3;
+
+  document.getElementById('btn_add').addEventListener('click', function() {
+    if (ativo < MAX) {
+      ativo++;
+      document.getElementById('bloco' + ativo).style.display = 'block';
+      document.getElementById('btn_rem').style.display = 'inline-block';
+      if (ativo === MAX) this.style.display = 'none';
+    }
+  });
+
+  document.getElementById('btn_rem').addEventListener('click', function() {
+    if (ativo > 1) {
+      var bloco = document.getElementById('bloco' + ativo);
+      bloco.querySelectorAll('input, textarea').forEach(function(el) {
+        if (el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+        else el.value = '';
+      });
+      document.getElementById('qn' + ativo).style.display = 'none';
+      bloco.style.display = 'none';
+      ativo--;
+      document.getElementById('btn_add').style.display = 'inline-block';
+      if (ativo === 1) this.style.display = 'none';
+    }
+  });
+
+  // Mostrar campo "qual" neurodivergência
+  [1, 2, 3].forEach(function(n) {
+    document.querySelectorAll('input[name="neuro' + n + '"]').forEach(function(r) {
+      r.addEventListener('change', function() {
+        document.getElementById('qn' + n).style.display = this.value === 'Sim' ? 'block' : 'none';
+      });
+    });
+  });
+
+  // Envio com agrupamento de checkboxes
+  document.getElementById('form-feedback').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var form = e.target;
+    var data = new FormData(form);
+
+    var grupos = {};
+    form.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
+      if (!grupos[cb.name]) grupos[cb.name] = [];
+      grupos[cb.name].push(cb.value);
+    });
+    Object.keys(grupos).forEach(function(name) {
+      data.delete(name);
+      data.append(name, grupos[name].join(', '));
+    });
+
+    try {
+      var res = await fetch(form.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } });
+      if (res.ok) {
+        form.style.display = 'none';
+        document.getElementById('sucesso').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alert('Algo deu errado. Tente novamente em instantes.');
+      }
+    } catch(err) {
+      alert('Erro de conexão. Verifique sua internet e tente novamente.');
+    }
+  });
+</script>
+</body>
+</html>
